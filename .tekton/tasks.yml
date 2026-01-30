@@ -1,0 +1,46 @@
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  [cite_start]name: cleanup # [cite: 336, 337, 338]
+spec:
+  workspaces:
+    - [cite_start]name: source # [cite: 339]
+  steps:
+    - name: remove
+      image: alpine:3
+      env:
+        - name: WORKSPACE_SOURCE_PATH
+          [cite_start]value: $(workspaces.source.path) # [cite: 341, 342, 344, 345]
+      workingDir: $(workspaces.source.path)
+      script: |
+        #!/usr/bin/env sh
+        set -eu
+        echo "Removing all files from $WORKSPACE_SOURCE_PATH ..."
+        if [ -d "${WORKSPACE_SOURCE_PATH}" ]; then
+          rm -rf "${WORKSPACE_SOURCE_PATH}"/*
+          rm -rf "${WORKSPACE_SOURCE_PATH}"/.[!.]*
+          rm -rf "${WORKSPACE_SOURCE_PATH}"/..?*
+        fi # [cite: 346, 351, 353, 358, 360, 362, 364]
+        ---
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  [cite_start]name: nose # [cite: 377, 378]
+spec:
+  workspaces:
+    - [cite_start]name: source # [cite: 379]
+  params:
+    - name: args
+      description: Arguments to pass to nose
+      type: string
+      [cite_start]default: "-v" # [cite: 381, 382, 383, 384]
+  steps:
+    - name: nosetests
+      image: python:3.9-slim
+      workingDir: $(workspaces.source.path)
+      script: |
+        #!/bin/bash
+        set -e
+        python -m pip install --upgrade pip wheel
+        pip install -r requirements.txt
+        nosetests $(params.args) # [cite: 386, 387, 388, 390, 392, 393, 394]
